@@ -57,7 +57,8 @@ FIRMS_SOURCE = os.getenv("FIRMS_SOURCE", "VIIRS_SNPP_NRT").strip()
 CORS_ORIGINS = [
     origin.strip()
     for origin in os.getenv(
-        "CORS_ORIGINS", "http://localhost:3000,http://127.0.0.1:3000"
+        "CORS_ORIGINS",
+        "http://localhost:3000,http://127.0.0.1:3000,http://localhost:8001,http://127.0.0.1:8001",
     ).split(",")
     if origin.strip()
 ]
@@ -896,9 +897,14 @@ def list_sensors() -> dict[str, Any]:
     try:
         response = sb.table("sensor_live").select("*").order("name").execute()
     except Exception as exc:
-        logger.exception("Gagal mengambil sensor")
+        logger.exception(
+            "Gagal mengambil sensor: %s %s",
+            type(exc).__name__,
+            str(exc),
+        )
         raise HTTPException(
-            status_code=502, detail="Gagal mengambil data sensor dari Supabase."
+            status_code=502,
+            detail=f"Gagal mengambil data sensor dari Supabase: {type(exc).__name__}: {str(exc)}",
         ) from exc
     return {"data": response.data or []}
 
